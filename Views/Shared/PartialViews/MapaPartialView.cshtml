@@ -1,0 +1,65 @@
+﻿@using LodzkieNeonyMVC.ViewModels.Mapa;
+@model MapaViewModel
+
+
+
+<div id="karta-mapa" style="width: 600px; height: 400px;"></div>
+<script>
+
+    const map = L.map('karta-mapa').setView([@Model.GeoMapLatCenter, @Model.GeoMapLonCenter], @Model.Zoom);
+
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 20,
+        attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+    }).addTo(map);
+
+    var model = [];
+
+    @foreach (var neon in Model.Neony)
+    {
+        @if (!String.IsNullOrEmpty(neon.GeoMapLon) && !String.IsNullOrEmpty(neon.GeoMapLat))
+        {
+            @:model.push({
+            @:GeoMapLat: '@neon.GeoMapLat',
+            @:GeoMapLon: '@neon.GeoMapLon',
+            @:Tytul: '@neon.Tytul',
+            @:Obrazek: '@neon.Obrazek',
+            @:Link: '@neon.Link',
+            @:Aktywny: '@neon.Aktywny'
+            @:});
+        }
+    }
+
+
+        var ikonaRed = L.Icon.extend({
+        options: {
+            iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-red.png"
+        }});
+
+
+        var ikonaGreen = L.Icon.extend({
+            options: {
+                iconUrl: "https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-green.png"
+            }});
+
+        model.forEach((neon) => {
+            marker = new L.marker([neon.GeoMapLat, neon.GeoMapLon]);
+            marker.setIcon(new ikonaRed );
+
+            if (neon.Aktywny == "True") {
+                marker.setIcon(new ikonaGreen);
+                }
+
+
+            marker.bindPopup('<a href="/' + neon.Link + '">' + neon.Tytul + '</a></br><img src="' + neon.Obrazek + '"' + '/>');
+            marker.addTo(map);
+        })
+
+    map.on('popupopen', function (e) {
+        $('img').on('load', function () {
+            e.popup.update();
+            console.log('image load');
+        });
+    });
+
+</script>

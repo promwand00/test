@@ -1,0 +1,100 @@
+﻿@using LodzkieNeonyMVC.ViewModels.Katalog;
+
+@{
+    ViewData["Title"] = "Katalog";
+
+    @model KatalogViewModel
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-controller="Katalog" asp-action="Index" method="get">
+    <p>
+        <select asp-for="Ulica" asp-items="Model.Ulice">
+            <option value="">-- Wszystkie --</option>
+        </select>
+
+        Tytuł: <input type="text" name="tytul" value="@Model.Tytul" />
+        <input type="submit" value="Filtruj" />
+    </p>
+
+</form>
+
+@{
+    int nrKolejnyWwierszu = 1;
+}
+
+<div class="katalog">
+    <table id="tblkatalog" border="1">
+        @foreach (var neon in Model.Pozycje)
+        {
+            if (nrKolejnyWwierszu == 1)
+            {
+                @:<tr>
+                };
+
+                <td class="zajawka">
+                    @Html.DisplayFor(n => neon.Tytul)
+                    <a asp-controller="Neon" asp-action="karta" asp-route-id="@neon.NrKatalogowy"><img src="@neon.Obrazek" /></a>
+                </td>
+                nrKolejnyWwierszu++;
+
+                if (nrKolejnyWwierszu > 4)
+                {
+                @:</tr>
+                nrKolejnyWwierszu = 1;
+            }
+
+
+        }
+
+    </table>
+
+
+
+    @if (Model.HasPreviousPage)
+    {
+        @if (Model.PageIndex == 2)
+        {
+            <a 
+                asp-action="Index"
+                asp-route-Ulica="@Model.Ulica"
+            >
+                Poprzednie
+            </a>
+        }
+        else
+        {
+            <a asp-action="Index"
+                asp-route-pageNumber="@(Model.PageIndex-1)"
+                asp-route-Ulica="@Model.Ulica"
+            >
+                Poprzednie
+            </a>
+        }
+    }
+    else
+    {
+        @:Poprzednie
+    }
+
+
+
+    @if (Model.HasNextPage)
+    {
+        <a 
+            asp-action="Index"
+            asp-route-pageNumber="@(Model.PageIndex+1)"
+            asp-route-Ulica="@Model.Ulica"
+        >
+            Następne
+        </a>
+    }
+    else
+    {
+        @:Następne
+    }
+
+
+</div>
+

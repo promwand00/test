@@ -1,0 +1,15 @@
+﻿@using LodzkieNeonyMVC.ViewModels.Podobne;
+@{
+    ViewData["Title"] = "Inne strony o podobnej tematyce";
+    @model PodobneViewModel
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<ul>
+@foreach (var item in Model.Podobne)
+{
+   <li><a href="@item.Url" target="_blank">@item.Tytul</a></li>
+}
+</ul>
+
